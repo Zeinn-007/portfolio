@@ -45,5 +45,4 @@ npm run build    # type-check + build to dist/
 
 - LinkedIn / GitHub links: `src/data/site.ts`.
 - Resume: drop it at `public/resume.pdf` (the buttons switch to "Download" automatically).
-- Garage stage 1 render: add the image to `src/assets/images/`, import it in `src/data/garage.ts`.
 - Contact form: set `PUBLIC_FORM_ENDPOINT` (see `.env.example`).

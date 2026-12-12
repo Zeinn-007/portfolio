@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import mk1 from '../assets/images/mk1.png';
 import mk5 from '../assets/images/mk5.png';
 import argus from '../assets/images/argus.png';
 
@@ -16,7 +17,7 @@ export interface Stage {
 
 export const stages: Stage[] = [
   {
-    id: 'mk1', kicker: 'STAGE 1', label: 'MK I – II', title: 'ESP32-S3 platform', img: null, alt: '',
+    id: 'mk1', kicker: 'STAGE 1', label: 'MK I – II', title: 'ESP32-S3 platform', img: mk1, alt: 'Isometric CAD render of the Mark One car: printed chassis, cover, servo steering and four wheels',
     text: 'The first printed chassis and cover, with servo steering up front and an ESP32-S3 as the brain. Every component was modelled to size so the body wraps around the real parts.',
     specs: [
       { k: 'Controller', v: 'XIAO ESP32-S3' },
