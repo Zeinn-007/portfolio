@@ -1,0 +1,127 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import HomeScene from '../components/scenes/HomeScene.astro';
+import { getProjects, pickFeatured, projectImage, shortTitle } from '../lib/projects';
+import { url } from '../data/site';
+
+const projects = await getProjects();
+const hero = pickFeatured(projects);
+const heroImg = projectImage(hero.image);
+const heroShort = shortTitle(hero);
+const caption = `${heroShort.split(' ')[0]} · ${hero.caption ?? (hero.imageStyle === 'sketch' ? 'Concept sketch' : 'CAD render')}`.toUpperCase();
+const heroLink = url(`/work#${hero.id}`);
+---
+<Base title="Home" page="home">
+  <HomeScene slot="scene" />
+
+  <section style="border-bottom: 1px solid #242424">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <p class="mono kicker" data-anim="reveal"><span class="gold" data-anim="shine">// MECHATRONICS ENGINEERING · TMU · YEAR 2</span></p>
+        <h1 class="disp" data-anim="reveal" style="--i: 1; margin: 0; font-size: clamp(48px, 7vw, 96px); line-height: 0.98; letter-spacing: -0.01em">Building the machines I grew up <span class="glow">imagining.</span></h1>
+        <p data-anim="reveal" style="--i: 2; margin: 0; max-width: 560px; font-size: 19px; color: #BDBDBA">I design it in CAD, wire it, code it, and iterate until it moves.</p>
+        <div data-anim="reveal" style="--i: 3; display: flex; flex-wrap: wrap; gap: 14px">
+          <a href={url('/work')} class="btn btn-p">See my work →</a>
+          <a href={url('/about')} class="btn">About me</a>
+        </div>
+      </div>
+      {heroImg && (
+        <div class="hero-stage">
+          <div style="width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center">
+            <div data-anim="float" class:list={['hero-img', { sketch: hero.imageStyle === 'sketch' }]}>
+              <Image src={heroImg} alt={hero.imageAlt} widths={[360, 520, 800, 1040]} sizes="(max-width: 900px) 90vw, 520px" loading="eager" fetchpriority="high" style="width: 100%; height: auto" />
+            </div>
+            {hero.imageStyle === 'stage' && <div class="pedestal" aria-hidden="true"></div>}
+            <p class="mono" style="margin: 20px 0 0; font-size: 11px; color: #8C8C88">{caption}</p>
+          </div>
+        </div>
+      )}
+    </div>
+    <div class="wrap mono status">
+      <div><span style="color: #3B7BFF" aria-hidden="true">●</span> STATUS · <span style="color: #F2F2F0">OPEN TO CO-OP</span></div>
+      <div>LATEST BUILD · <span style="color: #F2F2F0">{heroShort.toUpperCase()}</span></div>
+      <div>BASE · <span style="color: #F2F2F0">MISSISSAUGA, ON</span></div>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-top: 96px">
+    <a href={heroLink} class="card" data-anim="rise" style="display: flex; flex-wrap: wrap">
+      {heroImg && (
+        <div class:list={[hero.imageStyle === 'sketch' ? 'white' : 'plate']} style="flex: 1 1 480px; display: flex; align-items: center; justify-content: center; padding: 28px; min-height: 320px">
+          <Image src={heroImg} alt="" widths={[360, 480, 960]} sizes="(max-width: 900px) 90vw, 480px" style="width: 100%; max-width: 480px; height: auto" />
+        </div>
+      )}
+      <div class="latest-copy">
+        <p class="mono" style="margin: 0; font-size: 12px; color: #A3A3A0">LATEST BUILD · {hero.course}</p>
+        <h2 class="disp" style="margin: 0; font-size: 36px; line-height: 1.05">{hero.title}</h2>
+        <p style="margin: 0; color: #BDBDBA">{hero.summary}</p>
+        <span class="mono" style="font-size: 13px; color: #6FA0FF">VIEW THE BUILD →</span>
+      </div>
+    </a>
+  </section>
+
+  <section class="wrap" style="padding-top: 96px; padding-bottom: 112px; display: flex; flex-direction: column; gap: 32px">
+    <h2 class="disp" style="margin: 0; font-size: 40px">Pick a way in</h2>
+    <div class="ways">
+      <a href={url('/work')} class="card way" data-anim="rise">
+        <span class="mono" style="font-size: 12px; color: #A3A3A0">01 / WORK</span>
+        <span class="disp" style="font-size: 26px; line-height: 1.1">Robots, CAD and design projects</span>
+        <span class="way-go">{projects.length} projects →</span>
+      </a>
+      <a href={url('/garage')} class="card way" data-anim="rise">
+        <span class="mono" style="font-size: 12px; color: #A3A3A0">02 / GARAGE</span>
+        <span class="disp" style="font-size: 26px; line-height: 1.1">Cars, racing and five chassis revisions</span>
+        <span class="way-go">Mk I → Mk V →</span>
+      </a>
+      <a href={url('/about')} class="card way" data-anim="rise">
+        <span class="mono" style="font-size: 12px; color: #A3A3A0">03 / ABOUT</span>
+        <span class="disp" style="font-size: 26px; line-height: 1.1">Who I am outside the lab</span>
+        <span class="way-go">Story, toolkit, experience →</span>
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-top: 104px; padding-bottom: 96px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+  .hero-copy { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+  .hero-stage { flex: 1 1 420px; display: flex; justify-content: center; }
+  .hero-img { width: 100%; position: relative; z-index: 1; }
+  .hero-img.sketch { background: #FFFFFF; padding: 20px; }
+  .pedestal {
+    width: 82%; height: 48px; margin-top: -34px; border-radius: 50%; border: 2px solid #6FA0FF;
+    box-shadow: 0 0 60px rgba(47,107,255,0.8), 0 0 140px rgba(47,107,255,0.35), inset 0 0 30px rgba(47,107,255,0.55);
+    position: relative;
+  }
+  /* The ring brightens as the project comes down. */
+  .pedestal::after {
+    content: ""; position: absolute; inset: -2px; border-radius: 50%;
+    box-shadow: 0 0 50px rgba(111,160,255,0.9), inset 0 0 24px rgba(111,160,255,0.6);
+    opacity: 0; animation: ring 5s ease-in-out infinite;
+  }
+  [data-anim="float"] { animation: float 5s ease-in-out infinite; }
+  @keyframes float { 0%, 100% { transform: translateY(-8px); } 50% { transform: translateY(8px); } }
+  @keyframes ring { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+  .status {
+    padding-bottom: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0 24px; font-size: 12px; color: #8C8C88;
+  }
+  .status > div { padding: 16px 0; border-top: 1px solid #242424; }
+
+  .latest-copy { flex: 1 1 380px; padding: 40px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .way { padding: 32px; display: flex; flex-direction: column; gap: 14px; min-height: 220px; }
+  .way-go { color: #6FA0FF; font-size: 15px; margin-top: auto; }
+
+  @media (max-width: 520px) {
+    .hero { padding-top: 64px; padding-bottom: 64px; }
+    .latest-copy { padding: 28px 24px; }
+    .way { padding: 26px 24px; min-height: 0; }
+    .ways { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-anim="float"], .pedestal::after { animation: none; }
+  }
+</style>

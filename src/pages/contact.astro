@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactScene from '../components/scenes/ContactScene.astro';
+import { site, url } from '../data/site';
+
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+const links = [
+  { label: 'LinkedIn', href: site.linkedin },
+  { label: 'GitHub', href: site.github },
+];
+---
+<Base title="Contact" page="contact" footerCta={false} description="Contact Zein Nagdy about co-op roles, design teams, or cars.">
+  <ContactScene slot="scene" />
+
+  <section style="border-bottom: 1px solid #242424">
+    <div class="wrap" style="padding-top: 88px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 22px">
+      <p class="mono kicker" data-anim="reveal"><span class="gold" data-anim="shine">// 04 · CONTACT</span></p>
+      <h1 class="disp" data-anim="reveal" style="--i: 1; margin: 0; font-size: clamp(40px, 6vw, 80px); line-height: 1">Let's build something <span class="glow">that moves.</span></h1>
+      <p class="lede" data-anim="reveal" style="--i: 2; max-width: 600px">Co-op roles, design teams, or just talking cars. I usually reply within a day.</p>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-top: 64px; padding-bottom: 104px; display: flex; flex-wrap: wrap; gap: 56px">
+    <div class="card form-card">
+      <form id="contact-form" action={endpoint || undefined} method="POST" data-endpoint={endpoint} novalidate>
+        <div class="two">
+          <label class="field">Name<input class="input" type="text" name="name" autocomplete="name" required /></label>
+          <label class="field">Email<input class="input" type="email" name="email" autocomplete="email" required /></label>
+        </div>
+        <label class="field">Message<textarea class="input" name="message" rows="6" required style="resize: vertical"></textarea></label>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none" />
+        <p class="err" id="form-error" role="alert" hidden></p>
+        <div><button type="submit" class="btn btn-p">Send message →</button></div>
+      </form>
+      <div id="sent" class="sent" hidden tabindex="-1">
+        <p class="mono" style="margin: 0; font-size: 12px; color: #3B7BFF">● TRANSMISSION RECEIVED</p>
+        <p class="disp" style="margin: 0; font-size: 30px">Thanks — I'll be in touch soon.</p>
+        <div><button type="button" class="btn" id="again">Send another</button></div>
+      </div>
+    </div>
+
+    <div style="flex: 1 1 320px; display: flex; flex-direction: column">
+      <h2 class="mono" style="margin: 0 0 12px; font-size: 12px; font-weight: 400; color: #8C8C88">DIRECT</h2>
+      <div class="lk">
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+        <button type="button" class="mono copy" id="copy" data-email={site.email}>COPY<span class="sr-only"> email address</span></button>
+      </div>
+      {links.map((l) =>
+        l.href
+          ? <a href={l.href} class="lk" target="_blank" rel="noopener">{l.label} <span class="mono" style="font-size: 12px; color: #8C8C88">PROFILE ↗<span class="sr-only"> (opens in a new tab)</span></span></a>
+          : <div class="lk">{l.label} <span class="mono" style="font-size: 12px; color: #8C8C88">COMING SOON</span></div>,
+      )}
+      {site.hasResume
+        ? <a href={url('/resume.pdf')} class="lk" style="border-bottom: 1px solid #242424" download>Resume <span class="mono" style="font-size: 12px; color: #8C8C88">PDF ↓</span></a>
+        : <div class="lk" style="border-bottom: 1px solid #242424">Resume <span class="mono" style="font-size: 12px; color: #8C8C88">ON REQUEST</span></div>}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .form-card { flex: 999 1 520px; min-width: 0; padding: 36px; }
+  .form-card:hover { transform: none; }
+  form { display: flex; flex-direction: column; gap: 20px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+  .field { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #BDBDBA; }
+  .input { font: inherit; font-size: 16px; color: #F2F2F0; background: #0A0A0A; border: 1px solid #333333; padding: 14px 16px; outline: none; }
+  .input:focus { border-color: #3B7BFF; }
+  .input:focus-visible { outline: 2px solid #6FA0FF; outline-offset: 2px; }
+  .input[aria-invalid="true"] { border-color: #FF8A80; }
+  .err { margin: 0; color: #FF8A80; font-size: 14px; }
+  .sent { display: flex; flex-direction: column; gap: 14px; padding: 40px 0; outline: none; }
+  .sent[hidden], .err[hidden], form[hidden] { display: none; }
+  .lk { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; border-top: 1px solid #242424; font-weight: 600; flex-wrap: wrap; }
+  .copy { background: none; border: 1px solid #333333; color: #6FA0FF; font-size: 11px; padding: 10px 12px; cursor: pointer; min-height: 44px; }
+  .copy:hover { border-color: #6FA0FF; }
+  @media (max-width: 520px) { .form-card { padding: 24px 20px; } }
+</style>
+
+<script>
+  import { swapIn } from '../scripts/swap';
+
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  const sent = document.getElementById('sent')!;
+  const error = document.getElementById('form-error')!;
+  const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const endpoint = form.dataset.endpoint;
+
+  function showError(msg: string) {
+    error.textContent = msg;
+    error.hidden = false;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    error.hidden = true;
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.input')];
+    let firstBad: HTMLElement | null = null;
+    for (const f of fields) {
+      const ok = f.value.trim() !== '' && f.checkValidity();
+      f.setAttribute('aria-invalid', String(!ok));
+      if (!ok && !firstBad) firstBad = f;
+    }
+    if (firstBad) {
+      showError('Please fill in your name, a valid email and a message.');
+      firstBad.focus();
+      return;
+    }
+    if (!endpoint) {
+      showError('The form isn’t connected yet. Please email me directly at zein.nagdy@hotmail.com.');
+      return;
+    }
+    submit.disabled = true;
+    try {
+      const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      form.hidden = true;
+      sent.hidden = false;
+      swapIn(sent);
+      sent.focus();
+    } catch {
+      showError('Something went wrong sending that. Please try again, or email me directly.');
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  document.getElementById('again')!.addEventListener('click', () => {
+    sent.hidden = true;
+    form.hidden = false;
+    swapIn(form);
+    form.querySelector<HTMLInputElement>('input')!.focus();
+  });
+
+  const copy = document.getElementById('copy') as HTMLButtonElement;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.email!);
+      copy.firstChild!.textContent = 'COPIED ✓';
+    } catch {
+      copy.firstChild!.textContent = 'PRESS CTRL+C';
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(copy.previousElementSibling!);
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+    setTimeout(() => (copy.firstChild!.textContent = 'COPY'), 2500);
+  });
+</script>

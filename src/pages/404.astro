@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import AboutScene from '../components/scenes/AboutScene.astro';
+import { url } from '../data/site';
+---
+<Base title="Page not found" page="home" description="This page doesn't exist.">
+  <AboutScene slot="scene" />
+  <section class="wrap" style="padding-top: 120px; padding-bottom: 120px; display: flex; flex-direction: column; gap: 22px; align-items: flex-start">
+    <p class="mono kicker" style="color: #A3A3A0">// 404</p>
+    <h1 class="disp h1">Nothing built here <span class="glow">yet.</span></h1>
+    <p class="lede">That page doesn't exist. Try the work instead.</p>
+    <a href={url('/work')} class="btn btn-p">See my work →</a>
+  </section>
+</Base>

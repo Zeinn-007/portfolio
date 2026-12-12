@@ -1,0 +1,144 @@
+/* Shared styles, ported from the <helmet><style> block of the design files. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: #0A0A0A; color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: #0A0A0A;
+  color: #F2F2F0;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+img { display: block; max-width: 100%; height: auto; }
+button { font: inherit; }
+
+/* Page changes: quick 200ms cross-fade (cross-document View Transitions, no JS). */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+
+a { color: #F2F2F0; text-decoration: none; }
+a:hover { color: #6FA0FF; }
+:focus-visible { outline: 2px solid #6FA0FF; outline-offset: 3px; }
+
+.skip {
+  position: absolute; left: 16px; top: -100px; z-index: 10;
+  background: #1F5EFF; color: #FFFFFF; padding: 10px 16px; font-weight: 600;
+}
+.skip:focus { top: 16px; color: #FFFFFF; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Page shell: top-right blue wash + content above the fixed scene. */
+.page {
+  background: #0A0A0A radial-gradient(ellipse 70% 900px at 75% 0%, rgba(47,107,255,0.26), transparent 70%) no-repeat;
+  min-height: 100vh;
+  position: relative;
+}
+.content { position: relative; z-index: 1; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-left: 32px; padding-right: 32px; }
+
+/* Type */
+.mono { font-family: 'JetBrains Mono', monospace; letter-spacing: .08em; }
+.disp { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; letter-spacing: -.005em; }
+.glow { color: #6FA0FF; font-style: italic; text-shadow: 0 0 36px rgba(47,107,255,0.6); }
+.kicker { margin: 0; font-size: 13px; }
+.lede { margin: 0; font-size: 18px; color: #BDBDBA; }
+.h1 { margin: 0; font-size: clamp(44px, 6vw, 80px); line-height: 1; }
+
+/* Nav */
+.nav {
+  max-width: 1200px; margin: 0 auto; padding: 18px 32px;
+  display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+}
+.logo { display: flex; align-items: center; gap: 12px; font-size: 22px; letter-spacing: 0.08em; }
+.mark {
+  display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center;
+  border: 1px solid #B8913E; font-size: 13px;
+}
+.links { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; font-size: 13px; }
+.nl { color: #8C8C88; padding: 6px 0; border-bottom: 2px solid transparent; }
+.nl:hover { color: #F2F2F0; }
+.nl.on { color: #F2F2F0; border-bottom-color: #3B7BFF; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; font-weight: 600;
+  border: 1px solid #333333; background: none; color: #F2F2F0; cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.btn:hover { border-color: #6FA0FF; color: #F2F2F0; }
+.btn-p { background: #1F5EFF; border-color: #1F5EFF; color: #FFFFFF; box-shadow: 0 0 28px rgba(31,94,255,.5); }
+.btn-p:hover { background: #3B74FF; border-color: #3B74FF; color: #FFFFFF; }
+.btn-s { padding: 10px 18px; }
+.btn[disabled] { opacity: .6; cursor: progress; }
+
+/* Cards */
+.card {
+  border: 1px solid #242424; background: rgba(20,20,20,.82);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: border-color .2s, transform .2s;
+}
+.card:hover { border-color: #3B7BFF; transform: translateY(-3px); }
+.plate { background: radial-gradient(ellipse 60% 45% at 50% 82%, rgba(47,107,255,.28), transparent 70%), #0F0F0F; }
+.white { background: #FFFFFF; }
+
+/* Gold: exactly 4 places (monogram, nav hairline, page label, footer hairline). */
+.gold {
+  background: linear-gradient(100deg, #9C7833 0%, #E8C77A 30%, #B8913E 52%, #F3DC9B 74%, #A9843A 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.gold-line { background: linear-gradient(90deg, transparent 0%, #9C7833 18%, #F3DC9B 50%, #9C7833 82%, transparent 100%); }
+
+/* Footer */
+.foot-cta {
+  padding-top: 56px; padding-bottom: 56px;
+  display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center;
+}
+.foot-base {
+  padding-bottom: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+  font-size: 12px; color: #8C8C88;
+}
+.foot-base.solo { padding-top: 28px; }
+
+/* Small rows used on About / Garage */
+.row { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #242424; }
+.row > span:last-child { color: #8C8C88; text-align: right; }
+
+/* ---------- Animations (data-anim) ---------- */
+@keyframes stretch { 0% { transform: scaleX(0); } 70% { transform: scaleX(1.04); } 100% { transform: scaleX(1); } }
+[data-anim="stretch"] { transform-origin: left center; animation: stretch 1.1s cubic-bezier(.22,1,.36,1) .1s both; }
+
+@keyframes reveal { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+[data-anim="reveal"] { animation: reveal .7s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 80ms + 120ms); }
+
+@keyframes shine { from { background-position: 160% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+[data-anim="shine"] {
+  background-image:
+    linear-gradient(100deg, transparent 38%, rgba(255,247,220,.95) 50%, transparent 62%),
+    linear-gradient(100deg, #9C7833 0%, #E8C77A 30%, #B8913E 52%, #F3DC9B 74%, #A9843A 100%);
+  background-size: 250% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 160% 0, 0 0;
+  animation: shine 2.4s ease-in-out .7s 1 both;
+}
+
+/* rise: only hide when JS is running, so content never stays invisible. `translate` keeps
+   the card hover `transform` free. */
+.js [data-anim="rise"] { opacity: 0; translate: 0 24px; transition: opacity .7s cubic-bezier(.22,1,.36,1), translate .7s cubic-bezier(.22,1,.36,1), border-color .2s, transform .2s; }
+.js [data-anim="rise"].in { opacity: 1; translate: none; }
+
+@media (max-width: 520px) {
+  .wrap, .nav { padding-left: 20px; padding-right: 20px; }
+  .links { gap: 18px; }
+  .logo { font-size: 19px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .js [data-anim="rise"] { opacity: 1; translate: none; }
+}

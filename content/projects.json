@@ -1,0 +1,133 @@
+[
+  {
+    "id": "argus",
+    "title": "ARGUS — Wi-Fi inspection rover",
+    "shortTitle": "ARGUS rover",
+    "caption": "As-built CAD",
+    "course": "MTE 301",
+    "date": "2026-11-28",
+    "featured": true,
+    "tags": [
+      "Embedded",
+      "CAD"
+    ],
+    "image": "/images/argus.png",
+    "imageAlt": "SolidWorks render of the ARGUS four-wheel chassis, as built",
+    "imageStyle": "stage",
+    "summary": "A low-cost 4WD robot you drive from any phone browser, built as a first step toward helping maintenance staff inspect homes in remote First Nations communities.",
+    "detail": "The ESP32 creates its own Wi-Fi network and serves a control page with a joystick, speed slider, Enable and STOP. C++ turns those commands into direction and PWM signals for four DC motors through two L298N H-bridge drivers. We switched from an Arduino Uno and Bluetooth module when it would not pair with iPhones.",
+    "role": "all CAD, from the original sphere concept to the fully defined as-built chassis, plus first motor bring-up and support on the Wi-Fi interface.",
+    "stats": [
+      {
+        "value": "$76.72",
+        "label": "parts value, vs $86–311 kits"
+      },
+      {
+        "value": "0 apps",
+        "label": "any phone browser drives it"
+      },
+      {
+        "value": "4WD",
+        "label": "skid steer, PWM speed"
+      }
+    ],
+    "stack": [
+      "ESP32",
+      "C++",
+      "L298N",
+      "SolidWorks",
+      "HTML"
+    ],
+    "team": "Team of 3"
+  },
+  {
+    "id": "sphere",
+    "title": "The sphere that didn’t fit",
+    "course": "MTE 301",
+    "date": "2026-10-15",
+    "featured": false,
+    "tags": [
+      "CAD"
+    ],
+    "image": "/images/sphere.png",
+    "imageAlt": "Cutaway render of the spherical robot’s internal drive and gear train",
+    "imageStyle": "stage",
+    "summary": "ARGUS started life as a rolling sphere with an internal drive, gear train and ballast.",
+    "detail": "Modelling every internal part in SolidWorks showed the shell was bigger than the build volume of the printer we had. With the deadline in mind, we moved to a four-wheeled chassis so the time could go into electronics and software.",
+    "role": "modelled the shell and all internals to check fit, and made the call to pivot early.",
+    "stats": [],
+    "stack": [
+      "SolidWorks",
+      "Assembly fit check"
+    ],
+    "team": "Concept"
+  },
+  {
+    "id": "mk",
+    "title": "Mk I → Mk V car bodies",
+    "course": "MTE 301",
+    "date": "2026-11-10",
+    "featured": false,
+    "tags": [
+      "CAD",
+      "Embedded"
+    ],
+    "image": "/images/mk5.png",
+    "imageAlt": "Render of the Mark Five printable car body",
+    "imageStyle": "stage",
+    "summary": "Five revisions of a 3D-printable chassis and cover, each packaging real electronics.",
+    "detail": "Early versions were built around an ESP32-S3 with servo steering, a 2S LiPo and a buck converter. Later ones moved to an Arduino Uno with an L293D driver and an ultrasonic sensor. Every part is modelled to its real dimensions, so the body is designed around what actually goes inside.",
+    "role": "everything: part models, chassis, covers and assemblies.",
+    "stats": [],
+    "stack": [
+      "SolidWorks",
+      "Design for 3D printing"
+    ],
+    "team": "CAD series"
+  },
+  {
+    "id": "leaf",
+    "title": "LeafCycle",
+    "course": "MEC 325",
+    "date": "2026-12-07",
+    "featured": false,
+    "tags": [
+      "Design"
+    ],
+    "image": "/images/leafcycle.jpg",
+    "imageAlt": "Annotated concept sketch of the LeafCycle leaf collector and shredder",
+    "imageStyle": "sketch",
+    "summary": "One push-powered machine that sweeps, shreds and bins yard leaves for compost.",
+    "detail": "Most tools treat clearing, collecting and composting as separate jobs, and many shut out users with disabilities. We worked from user research and requirements to six concepts, scored accessibility with the Cambridge Exclusion Calculator, and selected a final design.",
+    "role": "concept sketches, systems analysis and parts of the final report.",
+    "stats": [],
+    "stack": [
+      "Requirements",
+      "Concept design",
+      "Accessibility"
+    ],
+    "team": "Team of 6"
+  },
+  {
+    "id": "aero",
+    "title": "AeroVenture VI — Arctic delivery drone",
+    "course": "CMN 432",
+    "date": "2026-11-17",
+    "featured": false,
+    "tags": [
+      "Design"
+    ],
+    "image": "",
+    "imageAlt": "",
+    "imageStyle": "sketch",
+    "summary": "A team pitch for a package-delivery drone for the Canadian Armed Forces in the Arctic.",
+    "detail": "The pitch covered the mission, airframe, power and operations for flying in extreme cold.",
+    "role": "cold-weather performance: the CFRP airframe and everything else the cold breaks.",
+    "stats": [],
+    "stack": [
+      "Technical pitch",
+      "Materials"
+    ],
+    "team": "Team pitch"
+  }
+]
