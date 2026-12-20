@@ -1,6 +1,8 @@
 // Scroll + pointer motion for the single-page site. Only transform, opacity,
 // colour and stroke-dashoffset change. Everything stops under reduced motion.
 
+import { initGlass } from './glass';
+
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -66,10 +68,11 @@ const navIO = new IntersectionObserver(
 );
 $('[data-section]').forEach((s) => navIO.observe(s));
 
-/* ── Hero: blurred light blobs drift and chase the pointer ── */
+/* ── Hero: WebGL liquid glass; CSS light blobs only if WebGL is unavailable ── */
 const hero = document.querySelector<HTMLElement>('.hero');
 const blobs = $('.blob');
-if (hero && blobs.length) {
+const glassOn = hero ? initGlass(hero) : false;
+if (hero && blobs.length && !glassOn) {
   const conf = [
     { ax: 0.25, ay: 0.22, lag: 0.035, r: 0.16, sp: 0.00021 },
     { ax: 0.48, ay: 0.5, lag: 0.06, r: 0.1, sp: 0.00033 },

@@ -47,6 +47,7 @@ const spots: [number, number, number, number][] = [
       <span class="mono-mark gold" aria-hidden="true">ZN</span>
       <h1 id="hero-name" class="logotype" aria-label="Zein Nagdy"><span>zein</span><span>nagdy<i class="dot" aria-hidden="true"></i></span></h1>
     </div>
+    <p class="hint mono" aria-hidden="true">(Move the glass · Click to ripple)</p>
     <p class="hero-status mono"><span class="sdot" aria-hidden="true"></span>Latest build · <a href="#works">{shortTitle(featured)}</a></p>
   </section>
 
@@ -314,6 +315,15 @@ const spots: [number, number, number, number][] = [
   .js .logo { animation: up 1s var(--ease) .1s both; }
   @keyframes up { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: none; } }
   .hero-status { position: absolute; bottom: 28px; left: var(--gx); right: var(--gx); margin: 0; font-size: 12px; color: var(--label); text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; }
+  :global(.glass) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; }
+  .hero:global(.gl) .blobs { display: none; }
+  .hero:global(.gl) .logo { position: absolute; top: 76px; left: var(--gx); pointer-events: none; animation: none; }
+  .hero:global(.gl) .logotype { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hint { display: none; }
+  .hero:global(.gl) .hint { display: block; position: absolute; bottom: 28px; right: var(--gx); margin: 0; font-size: 12px; color: var(--muted); pointer-events: none; }
+  @media (max-width: 700px) { .hero:global(.gl) .hint { bottom: 56px; left: var(--gx); right: auto; } }
+  .hero-status { pointer-events: none; }
+  .hero-status a { pointer-events: auto; }
   .hero-status a { color: var(--blue-text); }
   .sdot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue-mark); box-shadow: 0 0 10px var(--blue-mark); }
 
