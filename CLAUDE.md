@@ -96,7 +96,7 @@ Use CSS plus a small IntersectionObserver. No heavy animation library unless nee
 
 - LinkedIn and GitHub links (currently `[YOUR LINK]`), and a resume PDF at `public/resume.pdf`. Ask me for these. Never make them up.
 - A render for Garage stage 1 (Mk I–II).
-- Don't publish my phone number. Email only: zein.nagdy@hotmail.com.
+- Don't publish my phone number. Email only: zein.nagdy007@gmail.com.
 
 ## Quality bar
 

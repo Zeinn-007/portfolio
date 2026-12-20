@@ -2,6 +2,7 @@
 // colour and stroke-dashoffset change. Everything stops under reduced motion.
 
 import { initStage } from './stage';
+import { initParticles } from './particles';
 import './effects';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -73,6 +74,7 @@ $('[data-section]').forEach((s) => navIO.observe(s));
 const hero = document.querySelector<HTMLElement>('.hero');
 const blobs = $('.blob');
 const glassOn = hero ? initStage(hero, document.getElementById('about')) : false;
+if (hero && glassOn) initParticles(hero);
 if (hero && blobs.length && !glassOn) {
   const conf = [
     { ax: 0.25, ay: 0.22, lag: 0.035, r: 0.16, sp: 0.00021 },
@@ -120,8 +122,6 @@ if (!reduced) {
   const slides = $('[data-slide]');
   const caps = $('[data-cap]');
   const segs = $('[data-seg]');
-  const contact = document.querySelector<HTMLElement>('.contact');
-  const arches = $<SVGPathElement>('.arch');
   let lastSlide = 0, lastLit = -1, ticking = false, lastY = scrollY, skew = 0;
 
   const update = () => {
@@ -171,11 +171,6 @@ if (!reduced) {
       }
     }
 
-    if (contact) {
-      const r = contact.getBoundingClientRect();
-      const p = clamp((vh - r.top) / (vh * 0.9));
-      arches.forEach((a, i) => a.style.setProperty('--arch', String(1400 * (1 - clamp(p * 1.3 - i * 0.2)))));
-    }
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   addEventListener('scroll', onScroll, { passive: true });

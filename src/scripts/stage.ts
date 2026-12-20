@@ -1,8 +1,7 @@
 // One fixed WebGL "stage" behind the whole page, so every section shares the same
 // lit blueprint grid. It also draws:
-//   • the hero's liquid glass (follows the pointer, merges/splits, refracts the name),
-//     which melts away as you scroll out of the hero;
-//   • ripples when you click the hero;
+//   • the hero's inspection loupe (glides after the pointer, magnifies the name;
+//     click pulls focus), which shrinks away as you scroll out of the hero;
 //   • a magnetic field: grid lines bend toward the cursor, strongest in About.
 // All maths is in CSS pixels, y down, page coordinates unless noted.
 
@@ -26,6 +25,7 @@ uniform vec3 uR[${MAX_RIPPLES}];
 uniform vec2 uM;        // pointer, viewport css px
 uniform float uMag;     // magnetic strength 0..1
 uniform float uLight;   // pointer light strength
+uniform float uZoom;    // loupe magnification
 
 float smin(float a, float b, float k) {
   float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
@@ -63,15 +63,23 @@ vec3 scene(vec2 pg) {
   vec2 dm = mp - pg;
   float f = uMag * exp(-dot(dm, dm) / (2.0 * 170.0 * 170.0));
   vec2 gq = pg + dm * f * 0.5 + vec2(-dm.y, dm.x) * f * 0.18;
+  // Magnetic ripples: rings radiate out from the cursor and push the grid as they pass
+  float dmL = length(dm) + 0.001;
+  float rip = sin(dmL * 0.045 - uTime * 3.2) * uMag * exp(-dmL / 260.0);
+  gq += (dm / dmL) * rip * 9.0;
   vec2 gp = gq - vec2(uHero.x * 0.5, 0.0);
   float minor = gridLine(gp, 48.0, 1.0);
   float major = gridLine(gp, 240.0, 1.0);
-  vec3 col = vec3(0.039);
-  col += vec3(0.045) * minor + vec3(0.04) * major;
-  col += vec3(0.12, 0.32, 1.0) * (minor + major) * f * 0.9;
-  // Lighting: blue wash at the top of the page + a soft light that follows the pointer
-  col += vec3(0.18, 0.42, 1.0) * 0.13 * exp(-length(pg - vec2(uHero.x * 0.78, 0.0)) / (uHero.x * 0.5));
-  col += vec3(0.18, 0.42, 1.0) * uLight * exp(-length(vc - uM) / 420.0);
+  // Base: blueprint paper — rich blueprint blue, a touch deeper toward the screen edges
+  vec2 vs = vc / max(uRes / uDpr, vec2(1.0));
+  vec3 col = vec3(0.110, 0.310, 0.612);
+  col *= 1.0 - 0.18 * smoothstep(0.35, 1.05, length((vs - 0.5) * vec2(1.25, 1.0)));
+  // White linework: fine minor grid, stronger major grid
+  col = mix(col, vec3(1.0), minor * 0.13 + major * 0.24);
+  col = mix(col, vec3(1.0, 0.77, 0.0), clamp((minor + major) * (f * 0.8 + max(rip, 0.0) * 0.18), 0.0, 1.0));
+  // Lighting: a soft lift top-right + a gentle light that follows the pointer
+  col += vec3(0.55, 0.7, 1.0) * 0.07 * exp(-length(pg - vec2(uHero.x * 0.78, 0.0)) / (uHero.x * 0.6));
+  col += vec3(0.6, 0.75, 1.0) * uLight * 0.6 * exp(-length(vc - uM) / 420.0);
   // Name layer
   if (pg.y < uHero.y) {
     vec4 t = texture2D(uTex, pg / uHero);
@@ -99,33 +107,67 @@ void main() {
 
   if (uN == 0) { gl_FragColor = vec4(scene(bp), 1.0); return; }
 
-  float d = field(bp);
-  vec2 e = vec2(1.0, 0.0);
-  vec2 g = vec2(field(bp + e.xy) - field(bp - e.xy), field(bp + e.yx) - field(bp - e.yx));
-  vec2 n = normalize(g + 1e-6);
-  vec3 bg = scene(bp);
-  if (d > 60.0) { gl_FragColor = vec4(bg, 1.0); return; }
+  // Inspection loupe: lens centre/radius in uB[0]
+  vec3 L = uB[0];
+  vec2 q = bp - L.xy;
+  float r = length(q);
+  float R = L.z;
+  float ring = max(7.0, R * 0.065);
+  vec3 col = scene(bp);
+  if (r > R + ring + 44.0) { gl_FragColor = vec4(col, 1.0); return; }
+  float px = 1.0 / uDpr;
+  float ang = atan(q.y, q.x);
+  vec2 dir = q / max(r, 0.001);
 
-  float sd = field(bp + vec2(-10.0, -16.0));
-  bg *= 1.0 - 0.45 * smoothstep(48.0, -8.0, sd) * step(0.0, d);
+  // Soft cast shadow, offset down-right
+  float sd = length(q - vec2(10.0, 16.0)) - (R + ring);
+  col *= 1.0 - 0.42 * smoothstep(34.0, -6.0, sd) * step(R + ring, r);
 
-  float bevel = 1.0 - smoothstep(0.0, 44.0, -d);
-  float lens = bevel * bevel;
-  vec2 off = -n * lens * 52.0;
-  vec3 inner = vec3(scene(bp + off).r, scene(bp + off * 1.14).g, scene(bp + off * 1.3).b);
-  inner = inner * 1.08 + vec3(0.10, 0.24, 0.80) * 0.025;
+  if (r < R) {
+    float t = r / R;
+    // Clean magnification with a slight barrel toward the edge
+    float z = uZoom * (1.0 - 0.16 * t * t);
+    vec2 sp = L.xy + q / z;
+    vec3 inner = scene(sp);
+    // Faint chromatic fringe at the very edge only
+    float fr = smoothstep(0.82, 1.0, t) * 2.2;
+    inner.r = scene(sp + dir * fr).r;
+    inner.b = scene(sp - dir * fr).b;
+    inner *= 1.0 - 0.32 * smoothstep(0.72, 1.0, t);
+    // Reticle: fine crosshair with a centre gap, stopping short of the ticks
+    float cl = max(1.0 - smoothstep(0.0, px * 1.3, abs(q.x)), 1.0 - smoothstep(0.0, px * 1.3, abs(q.y)));
+    cl *= smoothstep(11.0, 14.0, r) * (1.0 - smoothstep(R - 24.0, R - 20.0, r));
+    inner = mix(inner, vec3(0.86, 0.9, 0.95), cl * 0.42);
+    // Degree ticks around the inside edge: every 10 deg, longer every 30 deg
+    float s10 = 0.17453293, s30 = 0.52359878;
+    float d10 = abs(fract(ang / s10 + 0.5) - 0.5) * s10 * r;
+    float d30 = abs(fract(ang / s30 + 0.5) - 0.5) * s30 * r;
+    float tMin = (1.0 - smoothstep(0.0, px * 1.3, d10)) * step(R - 9.0, r) * step(r, R - 3.0);
+    float tMaj = (1.0 - smoothstep(0.0, px * 1.6, d30)) * step(R - 16.0, r) * step(r, R - 3.0);
+    inner = mix(inner, vec3(0.86, 0.9, 0.95), max(tMin * 0.45, tMaj * 0.85));
+    // Red centre mark
+    float cm = 1.0 - smoothstep(2.2, 2.2 + px * 1.5, r);
+    inner = mix(inner, vec3(1.0, 0.77, 0.0), cm);
+    // One soft sheen, top-left
+    inner += vec3(1.0) * 0.07 * (1.0 - smoothstep(0.0, R * 0.85, length(q + vec2(R * 0.38, R * 0.44))));
+    col = inner;
+  }
 
-  vec3 N = normalize(vec3(n * lens * 1.5, 1.0));
-  vec3 H = normalize(normalize(vec3(-0.5, -0.65, 0.75)) + vec3(0.0, 0.0, 1.0));
-  float spec = pow(max(dot(N, H), 0.0), 90.0) * 1.3;
-  float rim = pow(bevel, 5.0) * 0.55;
-  float edgeHi = smoothstep(0.55, 1.0, bevel) * max(dot(n, normalize(vec2(-0.6, -0.8))), 0.0) * 0.7;
-  float edgeLo = smoothstep(0.55, 1.0, bevel) * max(dot(n, normalize(vec2(0.6, 0.8))), 0.0) * 0.35;
-  inner += vec3(0.55, 0.72, 1.0) * rim + vec3(1.0) * (spec + edgeHi) + vec3(0.12, 0.37, 1.0) * edgeLo;
-
-  float a = smoothstep(1.0 / uDpr, -1.0 / uDpr, d);
-  vec3 col = mix(bg, inner, a);
-  col *= 1.0 - 0.35 * exp(-abs(d) * uDpr / 1.1);
+  // Machined steel rim, lit from the top-left
+  float rd = r - R;
+  if (rd > -1.5 && rd < ring + 1.5) {
+    float tr = clamp(rd / ring, 0.0, 1.0);
+    float lit = 0.5 + 0.5 * cos(ang + 2.25);
+    float prof = sin(tr * 3.14159265);
+    vec3 steel = mix(vec3(0.15, 0.18, 0.22), vec3(0.80, 0.85, 0.90), lit * lit);
+    steel *= 0.7 + 0.3 * prof;
+    steel += vec3(1.0) * pow(lit, 28.0) * 0.55 * prof;
+    // Fine knurling on the outer half
+    steel *= 1.0 - 0.12 * step(0.55, tr) * step(0.5, fract(ang * 90.0 / 3.14159265));
+    float a = smoothstep(-px, px, rd) * (1.0 - smoothstep(ring - px, ring + px, rd));
+    col = mix(col, steel, a);
+    col = mix(col, vec3(0.03, 0.04, 0.07), (1.0 - smoothstep(0.0, px * 1.5, abs(rd))) * 0.8);
+  }
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -165,7 +207,7 @@ export function initStage(hero: HTMLElement, about: HTMLElement | null): boolean
   const U = (n: string) => gl.getUniformLocation(prog, n);
   const u = {
     res: U('uRes'), dpr: U('uDpr'), scroll: U('uScroll'), time: U('uTime'), hero: U('uHero'), tex: U('uTex'),
-    b: U('uB'), n: U('uN'), vel: U('uVel'), r: U('uR'), m: U('uM'), mag: U('uMag'), light: U('uLight'),
+    b: U('uB'), n: U('uN'), vel: U('uVel'), r: U('uR'), m: U('uM'), mag: U('uMag'), light: U('uLight'), zoom: U('uZoom'),
   };
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -176,6 +218,8 @@ export function initStage(hero: HTMLElement, about: HTMLElement | null): boolean
   document.documentElement.classList.add('gl');
   hero.classList.add('gl');
 
+  // Hero effect: 'loupe' (lens over the name) or 'particles' (name drawn by particles.ts)
+  const effect = hero.dataset.effect || 'loupe';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches;
   let dpr = 1, VW = 0, VH = 0, HW = 0, HH = 0;
@@ -189,26 +233,34 @@ export function initStage(hero: HTMLElement, about: HTMLElement | null): boolean
     x.scale(td, td);
     const ls = (v: string) => ((x as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = v);
     const fs = Math.min(HW * (HW < HH ? 0.26 : 0.2), HH * 0.3);
-    x.fillStyle = '#F2F2F0';
+    x.fillStyle = '#EEF1F4';
     x.font = `400 ${fs}px Inter, system-ui, sans-serif`;
     ls(`${-0.055 * fs}px`);
     const w1 = x.measureText('zein').width, w2 = x.measureText('nagdy').width;
     const left = (HW - Math.max(w1, w2 + fs * 0.45)) / 2;
     const base = HH / 2 - fs * 0.05;
-    x.fillText('zein', left, base);
-    x.fillText('nagdy', left + fs * 0.45, base + fs * 0.86);
-    x.fillStyle = '#3B7BFF';
-    x.shadowColor = '#3B7BFF'; x.shadowBlur = 18;
-    x.beginPath(); x.arc(left + fs * 0.45 + w2 + fs * 0.08, base + fs * 0.24, fs * 0.045, 0, Math.PI * 2); x.fill();
-    x.shadowBlur = 0;
+    if (effect === 'loupe') {
+      x.fillText('zein', left, base);
+      x.fillText('nagdy', left + fs * 0.45, base + fs * 0.86);
+    }
+    if (effect === 'loupe') { // with particles, the dot is drawn (and pulses) in particles.ts
+      x.fillStyle = '#FFC400';
+      x.shadowColor = '#FFC400'; x.shadowBlur = 18;
+      x.beginPath(); x.arc(left + fs * 0.45 + w2 + fs * 0.08, base + fs * 0.24, fs * 0.045, 0, Math.PI * 2); x.fill();
+      x.shadowBlur = 0;
+    }
     ls('0px');
     x.font = `italic 400 ${fs * 0.22}px "Instrument Serif", Georgia, serif`;
-    x.fillStyle = '#6FA0FF';
-    x.fillText('builds things that move', left + fs * 0.05, base - fs * 0.86);
+    x.fillStyle = '#FFC400';
+    // Same amber glow as the CSS: wide soft bloom, then a tight bright halo
+    x.shadowColor = 'rgba(255,170,0,.35)'; x.shadowBlur = 30;
+    x.fillText('I build things that move', left + fs * 0.05, base - fs * 0.86);
+    x.shadowColor = 'rgba(255,210,60,.7)'; x.shadowBlur = 8;
+    x.fillText('I build things that move', left + fs * 0.05, base - fs * 0.86);
+    x.shadowBlur = 0;
     x.font = '400 11px "JetBrains Mono", monospace';
-    x.fillStyle = '#6a6a67';
+    x.fillStyle = '#C9D8EF';
     x.fillText('MECHATRONICS ENGINEERING · TMU', left + fs * 0.05, base + fs * 1.18);
-    x.fillText('43°39\'28" N  79°22\'44" W', HW - 230, HH - (HW < HH ? 110 : 70));
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
   };
@@ -216,7 +268,6 @@ export function initStage(hero: HTMLElement, about: HTMLElement | null): boolean
   const blobs: Blob[] = [];
   const main: Blob = { x: 0, y: 0, vx: 0, vy: 0, r: 0, tr: 0, life: 1, kind: 'main', seed: 0 };
   blobs.push(main);
-  for (let i = 0; i < 4; i++) blobs.push({ x: 0, y: 0, vx: 0, vy: 0, r: 0, tr: 0, life: 1, kind: 'orbit', seed: i * 1.7 + 0.4 });
   const ripples: [number, number, number][] = Array.from({ length: MAX_RIPPLES }, () => [0, 0, -99]);
   let rippleIdx = 0;
 
@@ -227,7 +278,7 @@ export function initStage(hero: HTMLElement, about: HTMLElement | null): boolean
     gl.viewport(0, 0, canvas.width, canvas.height);
     HW = hero.offsetWidth; HH = hero.offsetHeight;
     const s = Math.min(HW, HH);
-    main.tr = s * (coarse ? 0.17 : 0.14);
+    main.tr = s * (coarse ? 0.19 : 0.155);
     blobs.filter((b) => b.kind === 'orbit').forEach((b, i) => (b.tr = s * (0.035 + i * 0.012)));
     if (!main.x) {
       main.x = HW / 2; main.y = HH / 2; main.r = main.tr;
@@ -245,20 +296,13 @@ export function initStage(hero: HTMLElement, about: HTMLElement | null): boolean
   addEventListener('scroll', () => (dirty = 2), { passive: true });
   hero.addEventListener('pointerdown', (e) => {
     if ((e.target as Element).closest('a, button')) return;
-    const px = e.clientX, py = e.clientY + scrollY;
     mx = e.clientX; my = e.clientY; pointerIn = true; lastMove = now;
-    ripples[rippleIdx] = [px, py, now];
-    rippleIdx = (rippleIdx + 1) % MAX_RIPPLES;
-    if (reduced) return;
-    for (let i = 0; i < 3; i++) {
-      if (blobs.length >= MAX_BLOBS) blobs.splice(blobs.findIndex((b) => b.kind === 'drop'), 1);
-      const a = Math.random() * Math.PI * 2, sp = 14 + Math.random() * 12;
-      blobs.push({ x: main.x, y: main.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: main.tr * 0.42, tr: main.tr * 0.42, life: 1, kind: 'drop', seed: Math.random() * 9 });
-    }
-    main.r = main.tr * 0.78;
+    if (!reduced) zoomV += 9; // pull focus: magnification eases in, then settles back
   });
 
   let now = 0, last = performance.now(), mag = 0.25, vel: [number, number] = [0, 0];
+  const ZOOM = 1.75;
+  let zoom = ZOOM, zoomV = 0;
 
   const step = (dt: number) => {
     const sc = scrollY;
@@ -269,14 +313,17 @@ export function initStage(hero: HTMLElement, about: HTMLElement | null): boolean
       tx = HW * 0.5 + Math.sin(now * 0.45) * HW * 0.22;
       ty = HH * 0.5 + Math.sin(now * 0.9) * HH * 0.14;
     }
-    ty += heroP * HH * 0.35; // drips down as the hero leaves
-    const K = 70, C = 11;
+    ty += heroP * HH * 0.2; // sinks a little as the hero leaves
+    // Critically damped: glides to the pointer with no overshoot
+    const K = 60, C = 2 * Math.sqrt(60);
     main.vx += ((tx - main.x) * K - main.vx * C) * dt;
     main.vy += ((ty - main.y) * K - main.vy * C) * dt;
     main.x += main.vx * dt; main.y += main.vy * dt;
     const melt = Math.pow(1 - heroP, 1.5);
     main.r += (main.tr * melt - main.r) * Math.min(1, dt * 6);
-    vel = [main.vx / 60, main.vy / 60];
+    vel = [0, 0];
+    zoomV += ((ZOOM - zoom) * 90 - zoomV * 11) * dt;
+    zoom += zoomV * dt;
     for (const b of blobs) {
       if (b.kind === 'orbit') {
         const ang = now * (0.35 + b.seed * 0.08) + b.seed * 2.3;
@@ -301,7 +348,7 @@ export function initStage(hero: HTMLElement, about: HTMLElement | null): boolean
   const bArr = new Float32Array(MAX_BLOBS * 3), rArr = new Float32Array(MAX_RIPPLES * 3);
   const draw = () => {
     const sc = scrollY;
-    const showGlass = sc < HH * 0.95;
+    const showGlass = effect === 'loupe' && sc < HH * 0.95 && main.r > 2;
     blobs.forEach((b, i) => { bArr[i * 3] = b.x; bArr[i * 3 + 1] = b.y; bArr[i * 3 + 2] = b.r; });
     ripples.forEach((r, i) => { rArr[i * 3] = r[0]; rArr[i * 3 + 1] = r[1]; rArr[i * 3 + 2] = r[2]; });
     gl.uniform2f(u.res, canvas.width, canvas.height);
@@ -316,6 +363,7 @@ export function initStage(hero: HTMLElement, about: HTMLElement | null): boolean
     gl.uniform2f(u.m, sx, sy);
     gl.uniform1f(u.mag, coarse ? 0 : mag);
     gl.uniform1f(u.light, pointerIn && !coarse ? 0.1 : 0.0);
+    gl.uniform1f(u.zoom, zoom);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 

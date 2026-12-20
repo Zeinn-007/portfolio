@@ -117,9 +117,9 @@
     "tags": [
       "Design"
     ],
-    "image": "",
-    "imageAlt": "",
-    "imageStyle": "sketch",
+    "image": "/images/aeroventure.png",
+    "imageAlt": "Top-down diagram of the AeroVenture VI drone airframe, with reinforced wing joints and the payload bay",
+    "imageStyle": "stage",
     "summary": "A team pitch for a package-delivery drone for the Canadian Armed Forces in the Arctic.",
     "detail": "The pitch covered the mission, airframe, power and operations for flying in extreme cold.",
     "role": "cold-weather performance: the CFRP airframe and everything else the cold breaks.",
