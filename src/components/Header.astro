@@ -1,29 +1,18 @@
 ---
 import { url } from '../data/site';
 
-interface Props { page: string }
-const { page } = Astro.props;
 const links = [
-  { id: 'home', label: 'HOME', href: url('/') },
-  { id: 'work', label: 'WORK', href: url('/work') },
-  { id: 'garage', label: 'GARAGE', href: url('/garage') },
-  { id: 'about', label: 'ABOUT', href: url('/about') },
+  { id: 'about', label: 'About' },
+  { id: 'philosophy', label: 'Philosophy' },
+  { id: 'works', label: 'Works' },
+  { id: 'contact', label: 'Contact' },
 ];
 ---
-<header style="border-bottom: 1px solid #242424">
-  <nav class="nav" aria-label="Main">
-    <a href={url('/')} class="disp logo" aria-label="Zein Nagdy, home">
-      <span class="gold mark" aria-hidden="true">ZN</span><span aria-hidden="true">ZEIN NAGDY</span>
-    </a>
-    <div class="mono links">
-      {links.map((l) => (
-        <a href={l.href} class:list={['nl', { on: page === l.id }]} aria-current={page === l.id ? 'page' : undefined}>{l.label}</a>
-      ))}
-      <a href={url('/contact')} class="btn btn-p btn-s" aria-current={page === 'contact' ? 'page' : undefined}>CONTACT</a>
-    </div>
+<header class="hdr">
+  <nav aria-label="Main">
+    {links.map((l) => (
+      <a href={url('/#' + l.id)} class="nl" data-nav={l.id}>({l.label})</a>
+    ))}
   </nav>
-  <div aria-hidden="true" data-anim="stretch" style="display: flex; flex-direction: column; gap: 3px">
-    <div class="gold-line" style="height: 1px; opacity: 0.85"></div>
-    <div style="height: 1px; background: transparent"></div>
-  </div>
+  <div class="gold-line hdr-line" aria-hidden="true"></div>
 </header>

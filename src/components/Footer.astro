@@ -1,18 +1,8 @@
 ---
-import { url } from '../data/site';
-
-interface Props { cta?: boolean }
-const { cta = true } = Astro.props;
 ---
-<footer>
-  <div class="gold-line" aria-hidden="true" style="height: 1px; opacity: 0.6"></div>
-  {cta && (
-    <div class="wrap foot-cta">
-      <p class="disp" style="margin: 0; font-size: 28px">Let's build something <span class="glow">that moves.</span></p>
-      <a href={url('/contact')} class="btn btn-p">Get in touch →</a>
-    </div>
-  )}
-  <div class:list={['wrap', 'mono', 'foot-base', { solo: !cta }]}>
-    <span>© 2026 ZEIN NAGDY</span><span>DESIGNED &amp; ENGINEERED IN TORONTO</span>
+<footer class="ftr">
+  <div class="gold-line" aria-hidden="true" style="height: 1px; opacity: .6"></div>
+  <div class="ftr-base mono">
+    <span>© 2026 Zein Nagdy</span><span>Designed &amp; engineered in Toronto</span>
   </div>
 </footer>
