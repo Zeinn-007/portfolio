@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { getProjects, pickFeatured, projectImage, shortTitle } from '../lib/projects';
 import { stages, defaultStage } from '../data/garage';
@@ -30,6 +30,11 @@ const facts = [
   ['Safety', 'NL & CPR-C, active'],
 ];
 const filters = ['All', 'CAD', 'Embedded', 'Design'];
+// Small renders for the works-index section-cut preview
+const thumbs: Record<string, string> = Object.fromEntries(
+  await Promise.all(projects.filter((p) => p.image).map(async (p) => [p.id, (await getImage({ src: projectImage(p.image)!, width: 560, format: 'webp' })).src])),
+);
+const keyWords = new Set(['machinery', 'move.']);
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 // Floating thumbnails around the orbit circles: [left %, top %, width px, parallax speed]
 const spots: [number, number, number, number][] = [
@@ -66,7 +71,7 @@ const spots: [number, number, number, number][] = [
     <div class="pin">
       <p class="label"><span class="gold">(02) Philosophy</span></p>
       <p class="philo-text" aria-label={philosophy}>
-        {words.map((w) => <span class="w" aria-hidden="true">{w} </span>)}
+        {words.map((w) => <span class:list={["w", { key: keyWords.has(w) }]} aria-hidden="true">{w} </span>)}
       </p>
     </div>
   </section>
@@ -88,9 +93,10 @@ const spots: [number, number, number, number][] = [
         const img = projectImage(p.image)!;
         const [x, y, w, s] = spots[i];
         return (
-          <div class:list={['float', p.imageStyle]} style={`left:${x}%;top:${y}%;width:${w}px`} data-speed={s} aria-hidden="true">
+          <a href={`#${p.id}`} class:list={["float", p.imageStyle]} style={`left:${x}%;top:${y}%;width:${w}px`} data-speed={s} data-open={p.id}>
             <Image src={img} alt="" widths={[w, w * 2]} sizes={`${w}px`} />
-          </div>
+            <span class="float-l mono">{shortTitle(p)} ↓<span class="sr-only">, open its details</span></span>
+          </a>
         );
       })}
       <h2 class="mach-title">Curiosity, torque, iteration:<br />The <em class="glow">machinery</em> of my builds</h2>
@@ -110,15 +116,18 @@ const spots: [number, number, number, number][] = [
       <h2 id="exp-title" class="exp-statement">Every part modelled to size, every wire traced. Each one a step toward <em class="glow">machines that move.</em></h2>
       <span class="mono hd right">Timeline</span>
     </div>
-    <ol class="tl">
-      {timeline.map((t) => (
-        <li data-rise>
-          <span class="tl-area">{t.area}</span>
-          <span class="tl-org">{t.org}<small>{t.role}</small></span>
-          <span class="tl-when mono">{t.when}</span>
-        </li>
-      ))}
-    </ol>
+    <div class="scope-wrap">
+      <canvas class="scope" aria-hidden="true"></canvas>
+      <ol class="tl">
+        {timeline.map((t) => (
+          <li data-rise>
+            <span class="tl-area">{t.area}</span>
+            <span class="tl-org">{t.org}<small>{t.role}</small></span>
+            <span class="tl-when mono">{t.when}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
     <div class="kit">
       <div data-rise>
         <h3 class="mono hd">Toolkit</h3>
@@ -179,7 +188,7 @@ const spots: [number, number, number, number][] = [
           const open = p.id === 'argus';
           return (
             <li class="pitem" id={p.id} data-tags={p.tags.join(',')}>
-              <button type="button" class="prow" aria-expanded={open ? 'true' : 'false'} aria-controls={`d-${p.id}`}>
+              <button type="button" class="prow" aria-expanded={open ? 'true' : 'false'} aria-controls={`d-${p.id}`} data-img={thumbs[p.id]} data-style={p.imageStyle} data-label={`${p.course} · ${p.date.slice(0, 4)}`}>
                 <span class="mono pdate">{p.date.slice(0, 7).replace('-', '.')}</span>
                 <span class="ptitle">{p.title}</span>
                 <span class="mono pcourse">{p.course}</span>
@@ -198,6 +207,16 @@ const spots: [number, number, number, number][] = [
           );
         })}
       </ul>
+      <div class="cut" aria-hidden="true">
+        <img class="cut-base" alt="" />
+        <img class="cut-slice" alt="" />
+        <i class="cut-line"></i>
+        <svg class="cut-dims" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M6 92 H94 M6 88 V96 M94 88 V96 M92 6 V80 M88 6 H96 M88 80 H96" fill="none" stroke="#3B7BFF" stroke-width=".5" vector-effect="non-scaling-stroke" />
+        </svg>
+        <span class="cut-tag mono">SECTION A–A</span>
+        <span class="cut-meta mono"></span>
+      </div>
     </div>
   </section>
 
@@ -220,13 +239,29 @@ const spots: [number, number, number, number][] = [
       ))}
     </div>
     <div class="garage-img">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <filter id="edges" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .33 .33 .33 0 0" in="SourceGraphic" result="lum" />
+          <feConvolveMatrix in="SourceGraphic" order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true" result="lap" />
+          <feMorphology in="SourceAlpha" operator="dilate" radius="1.2" result="fat" />
+          <feComposite in="fat" in2="SourceAlpha" operator="out" result="outline" />
+          <feColorMatrix in="lap" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2 2 2 0 0" result="lapA" />
+          <feMerge result="lines"><feMergeNode in="outline" /><feMergeNode in="lapA" /></feMerge>
+          <feFlood flood-color="#6FA0FF" />
+          <feComposite in2="lines" operator="in" />
+        </filter>
+      </svg>
       {stages.map((s) => (
         <figure class:list={['gimg', { on: s.id === defaultStage }]} data-stage={s.id}>
           {s.img
-            ? <Image src={s.img} alt={s.alt} widths={[480, 900]} sizes="(max-width: 900px) 90vw, 560px" />
+            ? <>
+                <Image class="solid" src={s.img} alt={s.alt} widths={[480, 900]} sizes="(max-width: 900px) 90vw, 560px" />
+                <Image class="edge" src={s.img} alt="" aria-hidden="true" widths={[480, 900]} sizes="(max-width: 900px) 90vw, 560px" />
+              </>
             : <span class="ph mono">[ Render of {s.label} ]</span>}
         </figure>
       ))}
+      <i class="scan" aria-hidden="true"></i>
     </div>
   </section>
 
@@ -315,7 +350,7 @@ const spots: [number, number, number, number][] = [
   .js .logo { animation: up 1s var(--ease) .1s both; }
   @keyframes up { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: none; } }
   .hero-status { position: absolute; bottom: 28px; left: var(--gx); right: var(--gx); margin: 0; font-size: 12px; color: var(--label); text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 10px; }
-  :global(.glass) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; }
+  .hero:global(.gl) { cursor: crosshair; }
   .hero:global(.gl) .blobs { display: none; }
   .hero:global(.gl) .logo { position: absolute; top: 76px; left: var(--gx); pointer-events: none; animation: none; }
   .hero:global(.gl) .logotype { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -467,6 +502,55 @@ const spots: [number, number, number, number][] = [
   .socials { list-style: none; margin: auto 0 0; padding: 24px 0 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 14px; }
   .soon { color: var(--muted); }
 
+  /* Philosophy: the two key words glow blue once lit */
+  .w.key.lit { color: var(--blue-text); text-shadow: 0 0 30px rgba(47,107,255,.6); }
+
+  /* Machinery: floating builds are links to their details */
+  .float { cursor: pointer; transition: opacity .6s, scale .4s var(--ease), box-shadow .3s; }
+  .float:hover, .float:focus-visible { scale: 1.06; box-shadow: 0 0 0 1px var(--blue-mark), 0 0 30px rgba(47,107,255,.35); z-index: 2; }
+  .float-l { position: absolute; left: 8px; bottom: 8px; font-size: 11px; color: #fff; background: rgba(10,10,10,.8); padding: 4px 8px; border-radius: 999px; opacity: 0; translate: 0 4px; transition: opacity .3s, translate .3s; }
+  .float.sketch .float-l { color: #fff; }
+  .float:hover .float-l, .float:focus-visible .float-l { opacity: 1; translate: none; }
+
+  /* Experience: oscilloscope trace behind the rows */
+  .scope-wrap { position: relative; }
+  .scope { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .tl { position: relative; }
+  .tl li { transition: background .3s; }
+  .tl li:hover .tl-when { color: var(--fg); }
+
+  /* Works index: CAD section-cut preview that follows the cursor */
+  .cut {
+    position: fixed; left: 0; top: 0; z-index: 40; width: 300px; aspect-ratio: 1.3; pointer-events: none;
+    border: 1px solid var(--line2); border-radius: 6px; overflow: hidden; opacity: 0; scale: .92;
+    background: radial-gradient(ellipse 60% 50% at 50% 75%, rgba(47,107,255,.32), transparent 70%), #101010;
+    transition: opacity .25s, scale .35s var(--ease); will-change: transform;
+  }
+  .cut.on { opacity: 1; scale: 1; }
+  .cut.sketch { background: #fff; }
+  .cut img { position: absolute; inset: 12% 10%; width: 80%; height: 76%; object-fit: contain; }
+  .cut-base { filter: grayscale(1) brightness(.4) contrast(1.3); }
+  .cut.sketch .cut-base { filter: grayscale(1) opacity(.25); }
+  .cut-slice { clip-path: inset(0 calc(100% - var(--x, 50%) - 9%) 0 calc(var(--x, 50%) - 9%)); filter: drop-shadow(0 0 6px rgba(59,123,255,.5)); }
+  .cut-line { position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 1px; background: repeating-linear-gradient(to bottom, var(--blue-mark) 0 6px, transparent 6px 10px); box-shadow: 0 0 10px var(--blue-mark); }
+  .cut-dims { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cut-tag, .cut-meta { position: absolute; font-size: 10px; letter-spacing: .08em; color: var(--blue-text); }
+  .cut-tag { top: 8px; left: 10px; }
+  .cut-meta { bottom: 14px; left: 10px; color: var(--label); }
+  .cut.sketch .cut-meta { color: #555; }
+  @media (pointer: coarse) { .cut { display: none; } }
+
+  /* Garage: wireframe build-up on stage change */
+  .gimg > :global(img) { grid-area: 1 / 1; }
+  .gimg :global(.edge) { filter: url(#edges) drop-shadow(0 0 3px rgba(59,123,255,.7)); opacity: 0; }
+  .gimg.build :global(.edge) { opacity: 1; clip-path: inset(0 0 0 var(--p, 0%)); }
+  .gimg.build :global(.solid) { clip-path: inset(0 calc(100% - var(--p, 0%)) 0 0); }
+  .scan { position: absolute; top: 10%; bottom: 10%; left: var(--sx, 0%); width: 2px; background: var(--blue-mark); box-shadow: 0 0 18px 2px var(--blue-mark); opacity: 0; pointer-events: none; }
+  .scan.on { opacity: 1; }
+
+  /* Works showcase: tilts toward the cursor */
+  .oval { transition: transform .5s var(--ease); }
+
   /* Responsive */
   @media (max-width: 900px) {
     .garage, .contact { grid-template-columns: 1fr; }
@@ -540,6 +624,7 @@ const spots: [number, number, number, number][] = [
     });
     const id = tab.id.replace('st-', '');
     document.querySelectorAll<HTMLElement>('.gimg').forEach((g) => g.classList.toggle('on', g.dataset.stage === id));
+    window.dispatchEvent(new CustomEvent('garage-stage', { detail: id }));
     if (focus) tab.focus();
   }
   tabs.forEach((tab, i) => {

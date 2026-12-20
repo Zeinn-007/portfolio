@@ -1,7 +1,8 @@
 // Scroll + pointer motion for the single-page site. Only transform, opacity,
 // colour and stroke-dashoffset change. Everything stops under reduced motion.
 
-import { initGlass } from './glass';
+import { initStage } from './stage';
+import './effects';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
@@ -68,10 +69,10 @@ const navIO = new IntersectionObserver(
 );
 $('[data-section]').forEach((s) => navIO.observe(s));
 
-/* ── Hero: WebGL liquid glass; CSS light blobs only if WebGL is unavailable ── */
+/* ── Page-wide WebGL stage (grid, light, magnet, hero glass); CSS light blobs only without WebGL ── */
 const hero = document.querySelector<HTMLElement>('.hero');
 const blobs = $('.blob');
-const glassOn = hero ? initGlass(hero) : false;
+const glassOn = hero ? initStage(hero, document.getElementById('about')) : false;
 if (hero && blobs.length && !glassOn) {
   const conf = [
     { ax: 0.25, ay: 0.22, lag: 0.035, r: 0.16, sp: 0.00021 },
@@ -121,7 +122,7 @@ if (!reduced) {
   const segs = $('[data-seg]');
   const contact = document.querySelector<HTMLElement>('.contact');
   const arches = $<SVGPathElement>('.arch');
-  let lastSlide = 0, lastLit = -1, ticking = false;
+  let lastSlide = 0, lastLit = -1, ticking = false, lastY = scrollY, skew = 0;
 
   const update = () => {
     ticking = false;
@@ -146,14 +147,19 @@ if (!reduced) {
       });
     }
 
+    // Marquee: scroll position slides the rows; scroll speed leans them (and they settle back)
+    const v = scrollY - lastY;
+    lastY = scrollY;
+    skew += (clamp(v * 0.18, -9, 9) - skew) * 0.2;
     if (marquee) {
       const r = marquee.getBoundingClientRect();
       if (r.bottom > 0 && r.top < vh) {
         const off = (r.top - vh) * 0.6;
         rows.forEach((row) => {
           const dir = Number(row.dataset.dir);
-          row.style.transform = `translate3d(${dir > 0 ? off - row.scrollWidth * 0.25 : -off - row.scrollWidth * 0.25}px, 0, 0)`;
+          row.style.transform = `translate3d(${dir > 0 ? off - row.scrollWidth * 0.25 : -off - row.scrollWidth * 0.25}px, 0, 0) skewX(${(-skew * dir).toFixed(2)}deg)`;
         });
+        if (Math.abs(skew) > 0.05) onScroll();
       }
     }
 
