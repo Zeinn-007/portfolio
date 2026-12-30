@@ -45,11 +45,15 @@
         "text": "We tested in stages: two motors, then four, then phone control. When the front-right motor would not respond, we ran it straight from a battery to rule out the motor, then traced the fault to its wiring and pin assignment. With the wheels lifted, all four respond correctly to the phone."
       },
       {
+        "title": "Driving on the floor",
+        "text": "At first the car could not move under its own weight, and we blamed the two 9 V batteries. But every phone command was arriving while some motors stayed still, which pointed to the wiring. Two motor enable lines were on ESP32 pins that can only read signals, and some breadboard connections were broken. After rewiring, the same batteries drove it on the floor in all four directions."
+      },
+      {
         "title": "What I’d improve",
-        "text": "On the floor, the two 9 V batteries could not keep the car moving under its own weight, most likely because their voltage sags under load. Next steps are a 2S lithium pack, a more efficient motor driver, a steadier Wi-Fi link, and then a camera and moisture sensors."
+        "text": "The front-left wheel still runs slower than the others, so the car drifts and the steering is not precise yet. The Wi-Fi link can also be unreliable. Next steps are to measure the motor power under load, try a 2S lithium pack and a more efficient motor driver, and then add a camera and moisture sensors."
       }
     ],
-    "role": "all CAD, from the original sphere concept to the fully defined as-built chassis, plus first motor bring-up and support on the Wi-Fi interface.",
+    "role": "all CAD, from the original sphere concept to the fully defined as-built chassis, plus first motor bring-up, help tracing the wiring faults, and support on the Wi-Fi interface.",
     "stats": [
       {
         "value": "$76.72",
