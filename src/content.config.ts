@@ -26,6 +26,14 @@ const projects = defineCollection({
       caption: z.string().optional(),
       summary: z.string().min(1),
       detail: z.string().min(1),
+      /** Optional longer write-up: titled sections, each with a paragraph (text), bullets (points) or both. */
+      sections: z
+        .array(
+          z
+            .object({ title: z.string().min(1), text: z.string().min(1).optional(), points: z.array(z.string().min(1)).min(1).optional() })
+            .refine((s) => s.text || s.points, { message: 'a section needs text or points' }),
+        )
+        .default([]),
       role: z.string().min(1),
       stats: z.array(z.object({ value: z.string().min(1), label: z.string().min(1) })).max(3).default([]),
       stack: z.array(z.string().min(1)).default([]),

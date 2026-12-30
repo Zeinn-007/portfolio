@@ -15,7 +15,40 @@
     "imageAlt": "SolidWorks render of the ARGUS four-wheel chassis, as built",
     "imageStyle": "stage",
     "summary": "A low-cost 4WD robot you drive from any phone browser, built as a first step toward helping maintenance staff inspect homes in remote First Nations communities.",
-    "detail": "The ESP32 creates its own Wi-Fi network and serves a control page with a joystick, speed slider, Enable and STOP. C++ turns those commands into direction and PWM signals for four DC motors through two L298N H-bridge drivers. We switched from an Arduino Uno and Bluetooth module when it would not pair with iPhones.",
+    "detail": "Housing in remote communities is hard to maintain when the nearest service centre can be hundreds of kilometres away. ARGUS is the control and mobility base for a cheap robot that local maintenance staff could one day send under a home or into a crawl space. It has no inspection sensors yet; this version proves the drive, the electronics and the phone control.",
+    "sections": [
+      {
+        "title": "How it works",
+        "points": [
+          "The ESP32 runs its own Wi-Fi network and web server, so there is no app to install and no internet needed. The phone opens a page with a joystick, speed slider, Enable and STOP.",
+          "C++ mixes the joystick’s forward and turn values into left and right wheel speeds. There is no steering mechanism: the car turns by running its two sides at different speeds.",
+          "Two L298N H-bridge boards drive four geared DC motors. Each wheel has its own PWM speed signal."
+        ]
+      },
+      {
+        "title": "Built-in safety",
+        "text": "The car ignores the joystick until Enable is pressed. It stops by itself if the phone disconnects or if no command arrives for two seconds."
+      },
+      {
+        "title": "Design changes",
+        "points": [
+          "Sphere to car: the original rolling sphere was too big for our 3D printer, so we moved to a 4WD kit chassis.",
+          "Arduino Uno to ESP32: our Bluetooth module would not pair with iPhones. Hosting a web page on the ESP32 works in any phone browser."
+        ]
+      },
+      {
+        "title": "CAD",
+        "text": "I modelled the final car as built: two 3 mm acrylic plates, 305 mm long, on 80 mm wheels with a 180 mm track and 146 mm wheelbase. Every sketch is fully defined, and the only freedom left in the assembly is the four wheels turning."
+      },
+      {
+        "title": "Testing",
+        "text": "We tested in stages: two motors, then four, then phone control. When the front-right motor would not respond, we ran it straight from a battery to rule out the motor, then traced the fault to its wiring and pin assignment. With the wheels lifted, all four respond correctly to the phone."
+      },
+      {
+        "title": "What I’d improve",
+        "text": "On the floor, the two 9 V batteries could not keep the car moving under its own weight, most likely because their voltage sags under load. Next steps are a 2S lithium pack, a more efficient motor driver, a steadier Wi-Fi link, and then a camera and moisture sensors."
+      }
+    ],
     "role": "all CAD, from the original sphere concept to the fully defined as-built chassis, plus first motor bring-up and support on the Wi-Fi interface.",
     "stats": [
       {
@@ -53,7 +86,25 @@
     "imageAlt": "Cutaway render of the spherical robot’s internal drive and gear train",
     "imageStyle": "stage",
     "summary": "ARGUS started life as a rolling sphere with an internal drive, gear train and ballast.",
-    "detail": "Modelling every internal part in SolidWorks showed the shell was bigger than the build volume of the printer we had. With the deadline in mind, we moved to a four-wheeled chassis so the time could go into electronics and software.",
+    "detail": "The first idea for ARGUS was a robot sealed inside a ball: a drive unit sits inside the shell, and its weight keeps it at the bottom while the ball rolls around it.",
+    "sections": [
+      {
+        "title": "What I modelled",
+        "text": "The spherical shell, the gear train, the ballast and blocks for the electronics, all placed inside the shell in SolidWorks to see whether everything would fit."
+      },
+      {
+        "title": "What the model showed",
+        "text": "Once every part had a place, the shell came out larger than the build volume of the 3D printer we had. Finding that in CAD cost no plastic and no print time."
+      },
+      {
+        "title": "The decision",
+        "text": "With the deadline in mind, we moved to a four-wheeled car. That freed up time for the electronics and software, while the goal of a low-cost inspection robot stayed the same."
+      },
+      {
+        "title": "What I learned",
+        "text": "Check the size of the whole assembly against the machine that has to make it before refining the details."
+      }
+    ],
     "role": "modelled the shell and all internals to check fit, and made the call to pivot early.",
     "stats": [],
     "stack": [
@@ -76,9 +127,50 @@
     "imageAlt": "Render of the Mark Five printable car body",
     "imageStyle": "stage",
     "summary": "Five revisions of a 3D-printable chassis and cover, each packaging real electronics.",
-    "detail": "Early versions were built around an ESP32-S3 with servo steering, a 2S LiPo and a buck converter. Later ones moved to an Arduino Uno with an L293D driver and an ultrasonic sensor. Every part is modelled to its real dimensions, so the body is designed around what actually goes inside.",
+    "detail": "Before the team settled on a kit chassis, I designed a series of printable car bodies. Each one started from the electronics and worked outward to the chassis and cover.",
+    "sections": [
+      {
+        "title": "Five versions",
+        "points": [
+          "Mk I: a 30 cm car with an ESP32-S3, servo steering, a 2S LiPo and a buck converter.",
+          "Mk II: a curved clip-on cover, with a shorter and wider body.",
+          "Mk III: rebuilt around the parts in the team’s Arduino Uno circuit, with an L293D driver and an ultrasonic sensor.",
+          "Mk IV: matched the circuit’s exact layout, which left the car wider than it was long.",
+          "Mk V: turned that layout 90° so the breadboard runs along the car, and moved the sensor to the nose."
+        ]
+      },
+      {
+        "title": "Inside Mk V",
+        "text": "About 296 × 161 × 90 mm. Two rear motors steer the car by running at different speeds, and a skid supports the nose. Only four parts are printed: the chassis, the cover and two wheels."
+      },
+      {
+        "title": "Designed to print",
+        "text": "The cover is one piece with 1.8 mm walls that clips onto the chassis, with openings for the sensor, knob, button, status light and vents. The chassis has cradles for the motors, rails for the breadboard and battery, and posts for the Arduino."
+      },
+      {
+        "title": "CAD quality",
+        "text": "All 90 sketches and all 16 components in Mk V are fully defined, and a collision check before the build found no overlaps."
+      },
+      {
+        "title": "What I’d improve",
+        "text": "Mk V’s electronics are simplified blocks sized from the circuit layout, so I would measure the real motors and sensor before printing. I would also swap the front skid for a ball caster and add a slot for the sensor’s wires."
+      }
+    ],
     "role": "everything: part models, chassis, covers and assemblies.",
-    "stats": [],
+    "stats": [
+      {
+        "value": "5",
+        "label": "design revisions"
+      },
+      {
+        "value": "16",
+        "label": "parts in the Mk V assembly"
+      },
+      {
+        "value": "90",
+        "label": "fully defined sketches"
+      }
+    ],
     "stack": [
       "SolidWorks",
       "Design for 3D printing"
@@ -94,13 +186,53 @@
     "tags": [
       "Design"
     ],
-    "image": "/images/leafcycle.jpg",
-    "imageAlt": "Annotated concept sketch of the LeafCycle leaf collector and shredder",
-    "imageStyle": "sketch",
-    "summary": "One push-powered machine that sweeps, shreds and bins yard leaves for compost.",
-    "detail": "Most tools treat clearing, collecting and composting as separate jobs, and many shut out users with disabilities. We worked from user research and requirements to six concepts, scored accessibility with the Cambridge Exclusion Calculator, and selected a final design.",
+    "image": "/images/leafcycle.png",
+    "imageAlt": "CAD render of the final LeafCycle push cleaner: long adjustable handle, clear hopper, two large wheels and a red bristle drum under the front cover",
+    "imageStyle": "stage",
+    "summary": "A two-part system that sweeps up yard leaves by push power, then shreds them for compost.",
+    "detail": "Most tools treat clearing, collecting and composting leaves as separate jobs, and many shut out users with disabilities. Our team set out to cover the whole job with one system that more people can use.",
+    "sections": [
+      {
+        "title": "Process",
+        "text": "We started with user research, personas and requirements, then developed six concepts. The whole team critiqued them, logged every issue, revised them and critiqued them again before combining the best ideas into one final design."
+      },
+      {
+        "title": "My concept",
+        "text": "My concept was a walk-behind sweeper with a wide brush driven by its wheels, a shredder, and a wheeled mulch bin so nobody has to carry a full bag. After the critiques I added motor assist and replaced the grate with a sloped comb that lets wet leaves through and diverts twigs."
+      },
+      {
+        "title": "Final design",
+        "points": [
+          "The push cleaner, shown in the render, has no motor or battery. Its wheels turn a soft-bristle drum that gathers wet and dry leaves into a clear hopper.",
+          "A release on the handle tips the hopper into a plug-in shred unit, so leaves are never lifted. Opening the shredder’s lid stops the blades.",
+          "A fan blows the mulch into a wheeled container that can stay put to compost or roll to the curb.",
+          "The brake holds by default, and the handle adjusts from 91 to 112 cm and folds for storage."
+        ]
+      },
+      {
+        "title": "Designing for everyone",
+        "text": "I used the Cambridge Exclusion Calculator to estimate how many people each step would shut out, from vision and hearing to grip and walking. Lifting was the hardest problem to solve, which is why the final design tips its hopper instead."
+      },
+      {
+        "title": "Still open",
+        "text": "This is a CAD design, not a prototype, so its performance on wet leaves is untested. Large sticks still have to be picked up by hand."
+      }
+    ],
     "role": "concept sketches, systems analysis and parts of the final report.",
-    "stats": [],
+    "stats": [
+      {
+        "value": "6",
+        "label": "concepts developed"
+      },
+      {
+        "value": "100 L",
+        "label": "leaf hopper"
+      },
+      {
+        "value": "11:1",
+        "label": "minimum shredding target"
+      }
+    ],
     "stack": [
       "Requirements",
       "Concept design",
@@ -121,9 +253,48 @@
     "imageAlt": "Top-down diagram of the AeroVenture VI drone airframe, with reinforced wing joints and the payload bay",
     "imageStyle": "stage",
     "summary": "A team pitch for a package-delivery drone for the Canadian Armed Forces in the Arctic.",
-    "detail": "The pitch covered the mission, airframe, power and operations for flying in extreme cold.",
+    "detail": "The pitch covered the mission, airframe, navigation, power and launch site. My part answered one question: what does extreme cold break, and how do we stop it?",
+    "sections": [
+      {
+        "title": "The problem",
+        "text": "Most consumer drones are only rated to about 0 °C. The U.S. military’s environmental test standard, MIL-STD-810H, puts most of Canada in a category that reaches −46 °C, where materials turn brittle, grease thickens and electronics drift."
+      },
+      {
+        "title": "Airframe",
+        "text": "I proposed carbon fibre with a toughened epoxy, and a medium-stiffness fibre because it resists cracking better than the stiffest grades. Ribs go only where loads are high, at the wing joints and payload bay, so the skin can be thinner everywhere else."
+      },
+      {
+        "title": "Electronics",
+        "points": [
+          "Automotive-grade parts rated from −40 °C to +125 °C.",
+          "An insulated bay beside the heated battery, so one heat source does two jobs.",
+          "Coated circuit boards, because a frozen drone brought into a warm shelter collects condensation."
+        ]
+      },
+      {
+        "title": "Everything that moves or seals",
+        "text": "Aviation grease rated to −54 °C, Teflon or silicone wiring instead of PVC, and low-temperature rubber for seals and vibration mounts."
+      },
+      {
+        "title": "Proving it",
+        "text": "I proposed a cold-chamber test of the full drone: cool it to −40 °C, hold it for at least two hours, then run a complete functional check. The design is a proposal based on published research, so this test would come before any flight."
+      }
+    ],
     "role": "cold-weather performance: the CFRP airframe and everything else the cold breaks.",
-    "stats": [],
+    "stats": [
+      {
+        "value": "−40 °C",
+        "label": "design temperature"
+      },
+      {
+        "value": "−54 °C",
+        "label": "grease rating"
+      },
+      {
+        "value": "2 h",
+        "label": "proposed cold-soak test"
+      }
+    ],
     "stack": [
       "Technical pitch",
       "Materials"
